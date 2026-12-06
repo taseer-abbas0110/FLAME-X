@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor settings
+.vscode/
+
+# Temporary database files
+*.session.sql
+
+# Operating system
+.DS_Store
+Thumbs.db
