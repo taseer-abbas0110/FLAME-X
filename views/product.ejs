@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> | FlameLux</title>
+    <link rel="stylesheet" href="/stylesheets/style.css">
+</head>
+<body>
+
+    <header>
+        <nav>
+            <a href="/" class="logo">FlameLux</a>
+
+            <ul>
+                <li><a href="/">Home</a></li>
+                <li><a href="/product">Product</a></li>
+            </ul>
+
+            <a href="/cart" class="cart-link">Cart</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="product-page">
+            <h1>Our Premium 3-Sided Electric Fireplace</h1>
+
+            <p>
+                Experience realistic 3D flames and modern luxury
+                with our premium electric fireplace.
+            </p>
+
+            <h2>Choose Your Size</h2>
+
+            <div class="size-options">
+                <button type="button" class="size-btn" data-size="3">3 ft</button>
+                <button type="button" class="size-btn" data-size="4">4 ft</button>
+                <button type="button" class="size-btn" data-size="5">5 ft</button>
+                <button type="button" class="size-btn" data-size="6">6 ft</button>
+            </div>
+
+<p id="selected-size">Selected size: None</p>
+            <h2>Price</h2>
+            <p id="price-display">Select a size to see its price</p>
+
+            <button type="button" id="add-to-cart">Add to Cart</button>
+
+<p id="cart-message"></p>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 FlameLux. All rights reserved.</p>
+    </footer>
+
+<script src="/javascripts/product.js"></script>
+</body>
+</html>
