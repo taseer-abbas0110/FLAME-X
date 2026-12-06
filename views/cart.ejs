@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> | FlameLux</title>
+    <link rel="stylesheet" href="/stylesheets/style.css">
+</head>
+<body>
+
+    <header>
+        <nav>
+            <a href="/" class="logo">FlameLux</a>
+
+            <ul>
+                <li><a href="/">Home</a></li>
+                <li><a href="/product">Product</a></li>
+            </ul>
+
+            <a href="/cart" class="cart-link">Cart</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="cart-page">
+            <h1>Your Shopping Cart</h1>
+            <p class="cart-subtitle">Review your selected fireplace sizes.</p>
+
+            <div id="cart-items"></div>
+
+            <div id="cart-summary" class="cart-summary">
+                <h2>Order Summary</h2>
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span id="cart-subtotal">PKR 0</span>
+                </div>
+                <div class="summary-row">
+                    <span>Delivery</span>
+                    <span>Calculated at checkout</span>
+                </div>
+                <div class="summary-row summary-total">
+                    <span>Total</span>
+                    <span id="cart-total">PKR 0</span>
+                </div>
+
+                <a href="/checkout" class="checkout-btn">
+                    Proceed to Checkout
+                </a>
+
+                <a href="/product" class="continue-shopping">
+                    Continue Shopping
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 FlameLux. All rights reserved.</p>
+    </footer>
+
+    <script src="/javascripts/cart.js"></script>
+</body>
+</html>

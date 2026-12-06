@@ -41,6 +41,25 @@ addToCartButton.addEventListener('click', () => {
     const size = selectedButton.dataset.size;
     const price = prices[size];
 
-    cartMessage.textContent =
-        `${size} ft fireplace added to cart! Price: PKR ${price.toLocaleString('en-PK')}`;
+const cartItem = {
+    id: 'flamelux-fireplace',
+    name: 'Premium 3-Sided Electric Fireplace',
+    size: Number(size),
+    price: price,
+    quantity: 1
+};
+
+let cart = JSON.parse(localStorage.getItem('flameluxCart')) || [];
+
+const existingItem = cart.find(item => item.size === Number(size));
+
+if (existingItem) {
+    existingItem.quantity += 1;
+} else {
+    cart.push(cartItem);
+}
+
+localStorage.setItem('flameluxCart', JSON.stringify(cart));
+
+cartMessage.textContent = `${size} ft fireplace added to cart!`;
 });
