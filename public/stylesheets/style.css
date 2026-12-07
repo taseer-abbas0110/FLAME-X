@@ -9,9 +9,14 @@
     box-sizing: border-box;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 body {
     font-family: Arial, sans-serif;
     color: #222;
+    overflow-x: hidden;
 }
 
 /* =========================
@@ -19,14 +24,17 @@ body {
 ========================= */
 
 header {
+    position: relative;
+    z-index: 100;
     background-color: #151515;
-    padding: 20px 7%;
+    padding: 18px 7%;
 }
 
 nav {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 25px;
 }
 
 .logo {
@@ -34,23 +42,46 @@ nav {
     font-size: 28px;
     font-weight: bold;
     text-decoration: none;
+    white-space: nowrap;
 }
 
 nav ul {
     display: flex;
+    align-items: center;
     list-style: none;
     gap: 30px;
 }
 
-nav ul a,
-.cart-link {
-    color: white;
+nav ul a {
+    color: #eee;
     text-decoration: none;
+    font-size: 15px;
+    transition: color 0.2s ease;
 }
 
-nav ul a:hover,
-.cart-link:hover {
+nav ul a:hover {
     color: #e89b45;
+}
+
+.cart-link {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 90px;
+    padding: 11px 20px;
+    background-color: #e89b45;
+    color: #151515;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+    border-radius: 5px;
+    white-space: nowrap;
+    transition: background-color 0.2s ease;
+}
+
+.cart-link:hover {
+    background-color: #f5b66d;
+    color: #151515;
 }
 
 /* =========================
@@ -58,43 +89,62 @@ nav ul a:hover,
 ========================= */
 
 .hero {
-    min-height: 500px;
-    background-color: #202020;
+    position: relative;
+    isolation: isolate;
+    min-height: 620px;
+    background-image:
+        linear-gradient(
+            90deg,
+            rgba(0, 0, 0, 0.88) 0%,
+            rgba(0, 0, 0, 0.65) 48%,
+            rgba(0, 0, 0, 0.20) 100%
+        ),
+        url("/images/flamelux-fireplace.webp");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
     color: white;
     display: flex;
     align-items: center;
-    padding: 60px 7%;
+    padding: 80px 7%;
 }
 
 .hero-content {
-    max-width: 600px;
+    max-width: 650px;
 }
 
 .hero h1 {
-    font-size: 48px;
-    line-height: 1.2;
-    margin-bottom: 20px;
+    font-size: clamp(38px, 5vw, 60px);
+    line-height: 1.15;
+    margin-bottom: 24px;
+    color: white;
 }
 
 .hero p {
+    max-width: 550px;
     font-size: 18px;
-    line-height: 1.6;
-    color: #ccc;
-    margin-bottom: 30px;
+    line-height: 1.8;
+    color: #ddd;
+    margin-bottom: 35px;
 }
 
 .hero a {
     display: inline-block;
     background-color: #e89b45;
     color: #151515;
-    padding: 14px 28px;
+    padding: 15px 32px;
     text-decoration: none;
     font-weight: bold;
-    border-radius: 4px;
+    border-radius: 5px;
+    transition: background-color 0.2s ease,
+                transform 0.2s ease;
 }
 
 .hero a:hover {
     background-color: #f5b66d;
+    transform: translateY(-2px);
 }
 
 /* =========================
@@ -299,8 +349,6 @@ section h2 {
     margin-bottom: 35px;
 }
 
-/* Cart Item */
-
 .cart-item {
     display: flex;
     justify-content: space-between;
@@ -367,8 +415,6 @@ section h2 {
     text-decoration: underline;
 }
 
-/* Empty Cart */
-
 .empty-cart {
     background: white;
     padding: 55px 20px;
@@ -389,8 +435,6 @@ section h2 {
     font-weight: bold;
     border-radius: 5px;
 }
-
-/* Cart Summary */
 
 .cart-summary {
     max-width: 480px;
@@ -452,6 +496,47 @@ section h2 {
 }
 
 /* =========================
+   HOMEPAGE CALL TO ACTION
+========================= */
+
+.homepage-cta {
+    text-align: center;
+    padding: 70px 20px;
+    background: #1c1c1c;
+}
+
+.homepage-cta h2 {
+    color: #fff;
+    font-size: 32px;
+    margin-bottom: 15px;
+}
+
+.homepage-cta p {
+    color: #ccc;
+    font-size: 16px;
+    line-height: 1.7;
+    margin-bottom: 28px;
+}
+
+.homepage-cta a {
+    display: inline-block;
+    padding: 15px 35px;
+    background-color: #e89b45;
+    color: #151515;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 5px;
+    transition: background-color 0.2s ease,
+                transform 0.2s ease;
+}
+
+.homepage-cta a:hover {
+    background-color: #f5b66d;
+    transform: translateY(-2px);
+}
+
+/* =========================
    FOOTER
 ========================= */
 
@@ -463,31 +548,89 @@ footer {
 }
 
 /* =========================
-   MOBILE RESPONSIVENESS
+   TABLET RESPONSIVENESS
 ========================= */
 
-@media (max-width: 768px) {
-
-    nav {
-        flex-wrap: wrap;
-        gap: 15px;
+@media (max-width: 900px) {
+    header {
+        padding: 18px 5%;
     }
 
     nav ul {
-        gap: 15px;
-        flex-wrap: wrap;
+        gap: 18px;
     }
 
     .hero {
-        min-height: 400px;
+        min-height: 520px;
+    }
+}
+
+/* =========================
+   MOBILE NAVIGATION
+========================= */
+
+@media (max-width: 600px) {
+
+    header {
+        padding: 15px 5%;
+    }
+
+    nav {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 18px 12px;
+    }
+
+    .logo {
+        font-size: 25px;
+    }
+
+    .cart-link {
+        min-width: 78px;
+        padding: 10px 15px;
+        font-size: 13px;
+    }
+
+    nav ul {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px 24px;
+        padding-top: 13px;
+        border-top: 1px solid #333;
+    }
+
+    nav ul a {
+        font-size: 14px;
+    }
+
+    /* HERO */
+
+    .hero {
+        min-height: 500px;
+        padding: 65px 6%;
+        background-position: center;
+        text-align: center;
+    }
+
+    .hero-content {
+        margin: 0 auto;
     }
 
     .hero h1 {
-        font-size: 34px;
+        font-size: 36px;
     }
 
     .hero p {
         font-size: 16px;
+    }
+
+    /* GENERAL SECTIONS */
+
+    section:not(.hero) {
+        padding: 55px 6%;
     }
 
     section h2 {
@@ -505,8 +648,10 @@ footer {
         width: 100%;
     }
 
+    /* CART */
+
     .cart-page {
-        padding: 50px 5%;
+        padding: 45px 5%;
     }
 
     .cart-page h1 {
@@ -530,5 +675,38 @@ footer {
     .cart-summary {
         width: 100%;
     }
+
+    /* HOMEPAGE CTA */
+
+    .homepage-cta h2 {
+        font-size: 27px;
+    }
 }
 
+/* =========================
+   SMALL MOBILE SCREENS
+========================= */
+
+@media (max-width: 380px) {
+
+    .logo {
+        font-size: 23px;
+    }
+
+    .cart-link {
+        min-width: 72px;
+        padding: 9px 12px;
+    }
+
+    nav ul {
+        gap: 10px 18px;
+    }
+
+    nav ul a {
+        font-size: 13px;
+    }
+
+    .hero h1 {
+        font-size: 31px;
+    }
+}
