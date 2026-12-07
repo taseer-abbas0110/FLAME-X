@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><%= title %> | FlameLux</title>
     <link rel="stylesheet" href="/stylesheets/style.css">
+    <link rel="stylesheet" href="/stylesheets/product-gallery.css">
 </head>
 <body>
 
@@ -23,36 +25,97 @@
 
     <main>
         <section class="product-page">
-            <h1>Our Premium 3-Sided Electric Fireplace</h1>
 
-            <p>
-                Experience realistic 3D flames and modern luxury
-                with our premium electric fireplace.
-            </p>
+            <div class="product-layout">
 
-            <h2>Choose Your Size</h2>
+                <div class="product-gallery">
 
-            <div class="size-options">
-                <button type="button" class="size-btn" data-size="3">3 ft</button>
-                <button type="button" class="size-btn" data-size="4">4 ft</button>
-                <button type="button" class="size-btn" data-size="5">5 ft</button>
-                <button type="button" class="size-btn" data-size="6">6 ft</button>
+                    <button type="button"
+                        class="main-image-button"
+                        id="open-image"
+                        aria-label="View larger fireplace image">
+
+                        <img
+                            src="/images/flamelux-fireplace.webp"
+                            alt="FlameLux premium electric fireplace with realistic flames"
+                            id="main-product-image">
+                    </button>
+
+                    <div class="thumbnail-container">
+                        <button type="button"
+                            class="thumbnail-btn active"
+                            id="product-thumbnail"
+                            aria-label="Select fireplace image">
+
+                            <img
+                                src="/images/flamelux-fireplace.webp"
+                                alt="Fireplace thumbnail">
+                        </button>
+                    </div>
+
+                    <p class="gallery-caption">
+                        Premium 3-Sided Electric Fireplace
+                    </p>
+
+                </div>
+
+                <div class="product-details">
+
+                    <h1>Our Premium 3-Sided Electric Fireplace</h1>
+
+                    <p class="product-description">
+                        Experience realistic 3D flames and modern luxury
+                        with our premium electric fireplace.
+                    </p>
+
+                    <h2>Choose Your Size</h2>
+
+                    <div class="size-options">
+                        <button type="button" class="size-btn" data-size="3">3 ft</button>
+                        <button type="button" class="size-btn" data-size="4">4 ft</button>
+                        <button type="button" class="size-btn" data-size="5">5 ft</button>
+                        <button type="button" class="size-btn" data-size="6">6 ft</button>
+                    </div>
+
+                    <p id="selected-size">Selected size: None</p>
+
+                    <h2>Price</h2>
+
+                    <p id="price-display">
+                        Select a size to see its price
+                    </p>
+
+                    <button type="button" id="add-to-cart">
+                        Add to Cart
+                    </button>
+
+                    <div id="cart-toast" class="cart-toast" role="status" aria-live="polite">
+                        <span class="toast-icon">✓</span>
+                        <span id="cart-message"></span>
+                    </div>
+
+                </div>
+
             </div>
 
-<p id="selected-size">Selected size: None</p>
-            <h2>Price</h2>
-            <p id="price-display">Select a size to see its price</p>
-
-            <button type="button" id="add-to-cart">Add to Cart</button>
-
-<p id="cart-message"></p>
         </section>
     </main>
+
+    <dialog id="image-modal" class="image-modal">
+        <button type="button"
+            id="close-image"
+            class="close-image"
+            aria-label="Close image">×</button>
+
+        <img
+            src="/images/flamelux-fireplace.webp"
+            alt="Large view of FlameLux electric fireplace">
+    </dialog>
 
     <footer>
         <p>&copy; 2026 FlameLux. All rights reserved.</p>
     </footer>
 
-<script src="/javascripts/product.js"></script>
+    <script src="/javascripts/product.js"></script>
 </body>
 </html>
