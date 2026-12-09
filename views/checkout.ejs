@@ -7,7 +7,9 @@
     <title><%= title %> | FlameLux</title>
     <link rel="stylesheet" href="/stylesheets/style.css">
     <link rel="stylesheet" href="/stylesheets/checkout.css">
+    <link rel="stylesheet" href="/stylesheets/whatsapp.css">
 </head>
+<%- include('partials/whatsapp') %>
 <body>
 
     <header>
@@ -28,104 +30,173 @@
                 Complete your details to place your order.
             </p>
 
-            <div class="checkout-layout">
+            <% if (items.length === 0) { %>
 
-                <form id="checkout-form" class="checkout-form">
+                <div class="empty-cart">
+                    <h2>Your cart is empty</h2>
+                    <p>Add a fireplace to your cart before checkout.</p>
+                    <a href="/product">Explore Our Fireplace</a>
+                </div>
 
-                    <h2>Customer Information</h2>
+            <% } else { %>
 
-                    <div class="form-group">
-                        <label for="fullName">Full Name</label>
-                        <input type="text" id="fullName" name="fullName"
-                            required minlength="3" maxlength="100"
-                            autocomplete="name"
-                            placeholder="Enter your full name">
-                    </div>
+                <div class="checkout-layout">
 
-                    <div class="form-group">
-                        <label for="phone">Phone Number</label>
-                        <input type="tel" id="phone" name="phone"
-                            required pattern="03[0-9]{9}"
-                            autocomplete="tel"
-                            placeholder="03XXXXXXXXX"
-                            title="Enter an 11-digit Pakistani mobile number starting with 03">
-                    </div>
+                    <form id="checkout-form" class="checkout-form">
 
-                    <div class="form-group">
-                        <label for="email">Email Address (Optional)</label>
-                        <input type="email" id="email" name="email"
-                            maxlength="254" autocomplete="email"
-                            placeholder="example@email.com">
-                    </div>
+                        <h2>Customer Information</h2>
 
-                    <h2>Delivery Address</h2>
+                        <div class="form-group">
+                            <label for="fullName">Full Name</label>
+                            <input type="text" id="fullName" name="fullName"
+                                required minlength="3" maxlength="100"
+                                autocomplete="name"
+                                placeholder="Enter your full name">
+                        </div>
 
-                    <div class="form-group">
-                        <label for="province">Province / Territory</label>
-                        <select id="province" name="province" required>
-                            <option value="">Select Province / Territory</option>
-                            <option value="Punjab">Punjab</option>
-                            <option value="Sindh">Sindh</option>
-                            <option value="Khyber Pakhtunkhwa">Khyber Pakhtunkhwa</option>
-                            <option value="Balochistan">Balochistan</option>
-                            <option value="Islamabad Capital Territory">Islamabad Capital Territory</option>
-                            <option value="Gilgit-Baltistan">Gilgit-Baltistan</option>
-                            <option value="Azad Jammu and Kashmir">Azad Jammu and Kashmir</option>
-                        </select>
-                    </div>
+                        <div class="form-group">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone" name="phone"
+                                required pattern="03[0-9]{9}"
+                                autocomplete="tel"
+                                placeholder="03XXXXXXXXX"
+                                title="Enter an 11-digit Pakistani mobile number starting with 03">
+                        </div>
 
-                    <div class="form-group">
-                        <label for="city">City</label>
-                        <input type="text" id="city" name="city"
-                            required maxlength="100"
-                            autocomplete="address-level2"
-                            placeholder="Enter your city">
-                    </div>
+                        <div class="form-group">
+                            <label for="email">Email Address (Optional)</label>
+                            <input type="email" id="email" name="email"
+                                maxlength="254" autocomplete="email"
+                                placeholder="example@email.com">
+                        </div>
 
-                    <div class="form-group">
-                        <label for="address">Complete Delivery Address</label>
-                        <textarea id="address" name="address"
-                            required minlength="10" maxlength="500"
-                            autocomplete="street-address"
-                            placeholder="House number, street, area, landmark..."></textarea>
-                    </div>
+                        <h2>Delivery Address</h2>
 
-                    <h2>Payment Method</h2>
+                        <div class="form-group">
+                            <label for="province">Province / Territory</label>
+                            <select id="province" name="province" required>
+                                <option value="">Select Province / Territory</option>
+                                <option value="Punjab">Punjab</option>
+                                <option value="Sindh">Sindh</option>
+                                <option value="Khyber Pakhtunkhwa">Khyber Pakhtunkhwa</option>
+                                <option value="Balochistan">Balochistan</option>
+                                <option value="Islamabad Capital Territory">Islamabad Capital Territory</option>
+                                <option value="Gilgit-Baltistan">Gilgit-Baltistan</option>
+                                <option value="Azad Jammu and Kashmir">Azad Jammu and Kashmir</option>
+                            </select>
+                        </div>
 
-                    <div class="payment-option">
-                        <input type="radio" id="cod"
-                            name="paymentMethod" value="COD"
-                            checked required>
-                        <label for="cod">
-                            <strong>Cash on Delivery (COD)</strong>
-                            <span>Pay when your fireplace arrives.</span>
-                        </label>
-                    </div>
+                        <div class="form-group">
+                            <label for="city">City</label>
+                            <input type="text" id="city" name="city"
+                                required maxlength="100"
+                                autocomplete="address-level2"
+                                placeholder="Enter your city">
+                        </div>
 
-                    <p id="checkout-message" role="alert"></p>
+                        <div class="form-group">
+                            <label for="address">Complete Delivery Address</label>
+                            <textarea id="address" name="address"
+                                required minlength="10" maxlength="500"
+                                autocomplete="street-address"
+                                placeholder="House number, street, area, landmark..."></textarea>
+                        </div>
 
-                    <button type="submit" id="place-order-btn">
-                        Place Order
-                    </button>
+                        <h2>Payment Method</h2>
 
-                </form>
+                        <div class="payment-option">
+                            <input type="radio" id="bank-transfer"
+                                name="paymentMethod" value="bank_transfer"
+                                required>
+                            <label for="bank-transfer">
+                                <strong>Bank Transfer</strong>
+                                <span>
+                                    Payment instructions will be provided
+                                    after order confirmation.
+                                </span>
+                            </label>
+                        </div>
 
-                <aside class="checkout-summary">
-                    <h2>Your Order</h2>
+                        <div class="payment-option">
+                            <input type="radio" id="online-card"
+                                name="paymentMethod" value="online_card">
+                            <label for="online-card">
+                                <strong>Online Card Payment</strong>
+                                <span>
+                                    Online payment gateway integration
+                                    coming soon.
+                                </span>
+                            </label>
+                        </div>
 
-                    <div id="checkout-items"></div>
+                        <div class="payment-option">
+                            <input type="radio" id="cod"
+                                name="paymentMethod" value="cod">
+                            <label for="cod">
+                                <strong>Cash on Delivery (COD)</strong>
+                                <span>
+                                    Subject to order confirmation and
+                                    an advance deposit.
+                                </span>
+                            </label>
+                        </div>
 
-                    <div class="checkout-total">
-                        <span>Total</span>
-                        <strong id="checkout-total">PKR 0</strong>
-                    </div>
+                        <p id="checkout-message" role="alert"></p>
 
-                    <a href="/cart" class="back-to-cart">
-                        Return to Cart
-                    </a>
-                </aside>
+                        <button type="submit" id="place-order-btn">
+                            Place Order
+                        </button>
 
-            </div>
+                    </form>
+
+                    <aside class="checkout-summary">
+                        <h2>Your Order</h2>
+
+                        <div id="checkout-items">
+
+                            <% items.forEach(item => { %>
+
+                                <div class="checkout-item">
+                                    <h3><%= item.name %></h3>
+
+                                    <p>
+                                        Size: <%= item.size %> ft
+                                    </p>
+
+                                    <p>
+                                        Quantity: <%= item.quantity %>
+                                    </p>
+
+                                    <p>
+                                        Unit Price: PKR
+                                        <%= item.price.toLocaleString('en-PK') %>
+                                    </p>
+
+                                    <strong>
+                                        PKR <%= item.subtotal.toLocaleString('en-PK') %>
+                                    </strong>
+                                </div>
+
+                            <% }); %>
+
+                        </div>
+
+                        <div class="checkout-total">
+                            <span>Total</span>
+                            <strong id="checkout-total">
+                                PKR <%= total.toLocaleString('en-PK') %>
+                            </strong>
+                        </div>
+
+                        <a href="/cart" class="back-to-cart">
+                            Return to Cart
+                        </a>
+                    </aside>
+
+                </div>
+
+            <% } %>
+
         </section>
     </main>
 

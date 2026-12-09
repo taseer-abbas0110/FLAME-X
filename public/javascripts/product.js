@@ -8,13 +8,6 @@ const cartToast = document.getElementById('cart-toast');
 
 let toastTimer;
 
-const prices = {
-    3: 80000,
-    4: 100000,
-    5: 120000,
-    6: 140000
-};
-
 // Size selection
 sizeButtons.forEach(button => {
     button.addEventListener('click', () => {
@@ -24,19 +17,19 @@ sizeButtons.forEach(button => {
 
         button.classList.add('selected');
 
-        const size = button.dataset.size;
+        const size = Number(button.dataset.size);
+        const price = Number(button.dataset.price);
 
         selectedSizeText.textContent = `Selected size: ${size} ft`;
 
         priceDisplay.textContent =
-            `PKR ${prices[size].toLocaleString('en-PK')}`;
+            `PKR ${price.toLocaleString('en-PK')}`;
     });
 });
 
 // Toast notification
 function showCartToast(message) {
     cartMessage.textContent = message;
-
     cartToast.classList.add('show');
 
     clearTimeout(toastTimer);
@@ -46,8 +39,8 @@ function showCartToast(message) {
     }, 3000);
 }
 
-// Add to cart
-addToCartButton.addEventListener('click', () => {
+// Add to database cart
+addToCartButton.addEventListener('click', async () => {
     const selectedButton =
         document.querySelector('.size-btn.selected');
 
@@ -56,47 +49,38 @@ addToCartButton.addEventListener('click', () => {
         return;
     }
 
-    const size = selectedButton.dataset.size;
-    const price = prices[size];
+    const variantId = Number(selectedButton.dataset.variantId);
+    const size = Number(selectedButton.dataset.size);
 
-    const cartItem = {
-        id: 'flamelux-fireplace',
-        name: 'Premium 3-Sided Electric Fireplace',
-        size: Number(size),
-        price: price,
-        quantity: 1
-    };
-
-    let cart = [];
+    addToCartButton.disabled = true;
+    addToCartButton.textContent = 'Adding...';
 
     try {
-        cart = JSON.parse(
-            localStorage.getItem('flameluxCart')
-        ) || [];
+        const response = await fetch('/cart/api/items', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                variantId,
+                quantity: 1
+            })
+        });
 
-        if (!Array.isArray(cart)) {
-            cart = [];
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || 'Unable to add item.');
         }
+
+        showCartToast(`${size} ft fireplace added to cart!`);
+
     } catch (error) {
-        cart = [];
+        showCartToast(error.message || 'Something went wrong.');
+    } finally {
+        addToCartButton.disabled = false;
+        addToCartButton.textContent = 'Add to Cart';
     }
-
-    const existingItem = cart.find(item => {
-        return item.size === Number(size);
-    });
-
-    if (existingItem) {
-        existingItem.quantity += 1;
-    } else {
-        cart.push(cartItem);
-    }
-
-    localStorage.setItem(
-        'flameluxCart',
-        JSON.stringify(cart)
-    );
-
-    showCartToast(`${size} ft fireplace added to cart!`);
 });
 
 // Product image modal

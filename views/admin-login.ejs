@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title><%= title %> | FlameLux</title>
+
+    <link rel="stylesheet" href="/stylesheets/style.css">
+    <link rel="stylesheet" href="/stylesheets/admin.css">
+</head>
+
+<body>
+
+    <main class="admin-auth-page">
+
+        <section class="admin-auth-card">
+
+            <a href="/" class="admin-logo">FlameLux</a>
+
+            <h1>Admin Login</h1>
+
+            <p class="admin-auth-description">
+                Sign in to manage your FlameLux store.
+            </p>
+
+            <% if (error) { %>
+                <div class="admin-error" role="alert">
+                    <%= error %>
+                </div>
+            <% } %>
+
+            <form action="/admin/login" method="POST">
+
+                <div class="admin-form-group">
+                    <label for="username">
+                        Username or Email
+                    </label>
+
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        autocomplete="username"
+                        maxlength="255"
+                        required
+                    >
+                </div>
+
+                <div class="admin-form-group">
+                    <label for="password">
+                        Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        autocomplete="current-password"
+                        maxlength="72"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="admin-submit-btn">
+                    Sign In
+                </button>
+
+            </form>
+
+            <a href="/" class="admin-back-link">
+                Return to Store
+            </a>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

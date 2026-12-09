@@ -1,0 +1,54 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title><%= title %> | FlameLux</title>
+
+    <link rel="stylesheet" href="/stylesheets/style.css">
+    <link rel="stylesheet" href="/stylesheets/admin.css">
+</head>
+
+<body>
+
+    <main class="admin-dashboard">
+
+        <header class="admin-dashboard-header">
+
+            <div>
+                <h1>FlameLux Admin Dashboard</h1>
+
+                <p>
+                    Welcome, <strong><%= admin.username %></strong>.
+                    Manage your store from here.
+                </p>
+            </div>
+
+            <form action="/admin/logout" method="POST">
+                <button type="submit" class="admin-logout-btn">
+                    Logout
+                </button>
+            </form>
+
+        </header>
+
+        <section class="admin-dashboard-card">
+
+            <h2>Store Management</h2>
+
+            <p>
+                Manage customer orders and monitor your store operations.
+            </p>
+
+            <a href="/admin/orders" class="admin-dashboard-link">
+                Manage Customer Orders →
+            </a>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

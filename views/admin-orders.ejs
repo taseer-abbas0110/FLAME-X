@@ -1,0 +1,403 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title><%= title %> | FlameLux</title>
+
+    <link rel="stylesheet" href="/stylesheets/style.css">
+    <link rel="stylesheet" href="/stylesheets/admin.css">
+</head>
+
+<body>
+
+    <main class="admin-dashboard">
+
+        <header class="admin-dashboard-header">
+            <div>
+                <h1>Manage Orders</h1>
+                <p>
+                    Welcome, <strong><%= admin.username %></strong>.
+                    Review and manage customer orders.
+                </p>
+            </div>
+
+            <form action="/admin/logout" method="POST">
+                <button type="submit" class="admin-logout-btn">
+                    Logout
+                </button>
+            </form>
+        </header>
+
+        <div class="admin-orders-navigation">
+                <a href="/admin/dashboard">Dashboard</a>
+                <span>/</span>
+                <strong>Active Orders</strong>
+                <span>|</span>
+                <a href="/admin/orders/history">Order History</a>
+        </div>
+
+        <!-- ORDER SUMMARY -->
+        <section class="order-summary-section">
+
+            <div class="order-summary-card total-orders-card">
+                <span>Total Orders</span>
+                <strong><%= orderStats.total %></strong>
+                <p>All customer orders</p>
+            </div>
+
+            <div class="order-summary-card accepted-orders-card">
+                <span>Accepted Orders</span>
+                <strong><%= orderStats.accepted %></strong>
+                <p>Confirmed and beyond</p>
+            </div>
+
+            <div class="order-summary-card rejected-orders-card">
+                <span>Rejected Orders</span>
+                <strong><%= orderStats.rejected %></strong>
+                <p>Cancelled orders</p>
+            </div>
+
+        </section>
+
+        <!-- NOTIFICATIONS -->
+        <% if (supplierMessage === 'updated') { %>
+            <div class="admin-success-message">
+                Supplier availability updated successfully.
+            </div>
+        <% } else if (supplierMessage === 'order-locked') { %>
+            <div class="admin-error">
+                Supplier availability cannot be changed because this order is no longer pending.
+            </div>
+        <% } %>
+
+        <% if (orderMessage === 'confirmed') { %>
+            <div class="admin-success-message">
+                Order confirmed successfully.
+            </div>
+        <% } else if (orderMessage === 'rejected') { %>
+            <div class="admin-success-message">
+                Order rejected successfully.
+            </div>
+        <% } else if (orderMessage === 'supplier-not-available') { %>
+            <div class="admin-error">
+                You cannot confirm this order until the supplier confirms availability.
+            </div>
+        <% } else if (orderMessage === 'supplier-not-unavailable') { %>
+            <div class="admin-error">
+                You can only reject an order after the supplier confirms unavailability.
+            </div>
+        <% } else if (orderMessage === 'already-processed') { %>
+            <div class="admin-error">
+                This order has already been processed.
+            </div>
+            <% if (orderMessage === 'delivered') { %>
+    <div class="admin-success-message">
+        Order marked as delivered successfully. It has been moved to Order History.
+    </div>
+<% } else if (orderMessage === 'delivery-not-eligible') { %>
+    <div class="admin-error">
+        Only confirmed or processing orders can be marked as delivered.
+    </div>
+<% } else if (orderMessage === 'not-found') { %>
+    <div class="admin-error">
+        The requested order could not be found.
+    </div>
+<% } %>
+        <% } %>
+
+        <!-- CUSTOMER ORDERS -->
+        <section class="admin-orders-section">
+
+            <div class="admin-orders-heading">
+                <h2>Customer Orders</h2>
+                <span><%= orders.length %> latest orders shown</span>
+            </div>
+
+            <% if (orders.length === 0) { %>
+
+                <div class="admin-empty-orders">
+                    <h3>No orders yet</h3>
+                    <p>Customer orders will appear here.</p>
+                </div>
+
+            <% } else { %>
+
+                <% orders.forEach(order => { %>
+
+                    <article class="admin-order-card">
+
+                        <!-- ORDER HEADER -->
+                        <div class="admin-order-header">
+                            <div>
+                                <span class="order-number-label">ORDER NUMBER</span>
+                                <h3><%= order.orderNumber %></h3>
+
+                                <p>
+                                    Placed:
+                                    <%= new Date(order.createdAt).toLocaleString('en-PK') %>
+                                </p>
+                            </div>
+
+                            <div class="admin-order-status">
+                                <span class="order-status-badge <%= order.orderStatus %>">
+                                    <%= order.orderStatus.replace(/_/g, ' ') %>
+                                </span>
+
+                                <span class="payment-status-badge <%= order.paymentStatus %>">
+                                    Payment: <%= order.paymentStatus.replace(/_/g, ' ') %>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- SUPPLIER AND ORDER ACTIONS -->
+                        <section class="admin-supplier-status">
+
+                            <h4>Supplier Availability</h4>
+
+                            <% if (order.supplierStatus === 'not_checked') { %>
+                                <span class="supplier-status pending">
+                                    Not checked yet
+                                </span>
+                            <% } else if (order.supplierStatus === 'available') { %>
+                                <span class="supplier-status available">
+                                    Supplier confirmed availability
+                                </span>
+                            <% } else if (order.supplierStatus === 'unavailable') { %>
+                                <span class="supplier-status unavailable">
+                                    Supplier unavailable
+                                </span>
+                            <% } %>
+
+                            <% if (order.orderStatus === 'pending') { %>
+
+                                <div class="supplier-actions">
+
+                                    <form
+                                        action="/admin/orders/<%= order.id %>/supplier-status"
+                                        method="POST"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="supplierStatus"
+                                            value="available"
+                                        >
+
+                                        <button
+                                            type="submit"
+                                            class="supplier-btn supplier-available-btn"
+                                        >
+                                            Supplier Available
+                                        </button>
+                                    </form>
+
+                                    <form
+                                        action="/admin/orders/<%= order.id %>/supplier-status"
+                                        method="POST"
+                                    >
+                                        <input
+                                            type="hidden"
+                                            name="supplierStatus"
+                                            value="unavailable"
+                                        >
+
+                                        <button
+                                            type="submit"
+                                            class="supplier-btn supplier-unavailable-btn"
+                                        >
+                                            Supplier Unavailable
+                                        </button>
+                                    </form>
+
+                                </div>
+
+                                <% if (order.supplierStatus === 'available') { %>
+
+                                    <div class="supplier-actions order-decision-actions">
+                                        <form
+                                            action="/admin/orders/<%= order.id %>/decision"
+                                            method="POST"
+                                        >
+                                            <input
+                                                type="hidden"
+                                                name="decision"
+                                                value="confirm"
+                                            >
+
+                                            <button
+                                                type="submit"
+                                                class="supplier-btn supplier-available-btn"
+                                            >
+                                                Confirm Order
+                                            </button>
+                                        </form>
+                                    </div>
+
+                                <% } else if (order.supplierStatus === 'unavailable') { %>
+
+                                    <div class="supplier-actions order-decision-actions">
+                                        <form
+                                            action="/admin/orders/<%= order.id %>/decision"
+                                            method="POST"
+                                        >
+                                            <input
+                                                type="hidden"
+                                                name="decision"
+                                                value="reject"
+                                            >
+
+                                            <button
+                                                type="submit"
+                                                class="supplier-btn supplier-unavailable-btn"
+                                            >
+                                                Reject Order
+                                            </button>
+                                        </form>
+                                    </div>
+
+                                <% } %>
+
+                            <% } %>
+
+                        </section>
+
+
+
+                        <!-- MARK ORDER AS DELIVERED -->
+<% if (['confirmed', 'processing'].includes(order.orderStatus)) { %>
+
+    <div class="supplier-actions order-decision-actions">
+        <form
+            action="/admin/orders/<%= order.id %>/delivered"
+            method="POST"
+            onsubmit="return confirm('Confirm that the customer has received this order?');"
+        >
+            <button
+                type="submit"
+                class="supplier-btn payment-confirmed-btn"
+            >
+                MARK AS DELIVERED
+            </button>
+        </form>
+    </div>
+
+<% } %>
+
+
+<!-- PAYMENT CONFIRMATION -->
+<% if (
+    ['confirmed', 'processing', 'shipped', 'delivered'].includes(order.orderStatus) &&
+    order.paymentMethod === 'bank_transfer' &&
+    ['pending', 'deposit_paid'].includes(order.paymentStatus)
+) { %>
+
+    <div class="supplier-actions order-decision-actions">
+        <form
+            action="/admin/orders/<%= order.id %>/payment-status"
+            method="POST"
+            onsubmit="return confirm('Have you verified that this bank transfer has actually been received?');"
+        >
+            <button
+                type="submit"
+                class="supplier-btn payment-confirmed-btn"
+            >
+                PAYMENT CONFIRMED
+            </button>
+        </form>
+    </div>
+
+<% } %>
+
+
+                        <!-- CUSTOMER AND PAYMENT DETAILS -->
+                        <div class="admin-order-content">
+
+                            <section class="admin-order-details">
+                                <h4>Customer Information</h4>
+
+                                <p><strong>Name:</strong> <%= order.customerName %></p>
+                                <p><strong>Phone:</strong> <%= order.customerPhone %></p>
+                                <p><strong>Email:</strong> <%= order.customerEmail || 'Not provided' %></p>
+                                <p><strong>City:</strong> <%= order.city %></p>
+                                <p><strong>Province:</strong> <%= order.province %></p>
+                                <p><strong>Address:</strong> <%= order.deliveryAddress %></p>
+                            </section>
+
+                            <section class="admin-order-details">
+                                <h4>Payment Information</h4>
+
+                                <p>
+                                    <strong>Method:</strong>
+                                    <%= order.paymentMethod.replace(/_/g, ' ') %>
+                                </p>
+
+                                <p>
+                                    <strong>Subtotal:</strong>
+                                    PKR <%= order.subtotal.toLocaleString('en-PK') %>
+                                </p>
+
+                                <p>
+                                    <strong>Delivery:</strong>
+                                    PKR <%= order.deliveryFee.toLocaleString('en-PK') %>
+                                </p>
+
+                                <p>
+                                    <strong>Deposit:</strong>
+                                    PKR <%= order.depositAmount.toLocaleString('en-PK') %>
+                                </p>
+
+                                <p class="admin-order-total">
+                                    <strong>Total:</strong>
+                                    PKR <%= order.totalAmount.toLocaleString('en-PK') %>
+                                </p>
+                            </section>
+
+                        </div>
+
+                        <!-- ORDERED PRODUCTS -->
+                        <section class="admin-order-items">
+
+                            <h4>Ordered Products</h4>
+
+                            <div class="admin-order-items-list">
+
+                                <% order.items.forEach(item => { %>
+
+                                    <div class="admin-order-item">
+                                        <div>
+                                            <strong><%= item.productName %></strong>
+                                            <p>Size: <%= item.size %> ft</p>
+                                            <p>Quantity: <%= item.quantity %></p>
+                                        </div>
+
+                                        <div class="admin-order-item-price">
+                                            <p>
+                                                Unit price:
+                                                PKR <%= item.unitPrice.toLocaleString('en-PK') %>
+                                            </p>
+
+                                            <strong>
+                                                PKR <%= item.lineTotal.toLocaleString('en-PK') %>
+                                            </strong>
+                                        </div>
+                                    </div>
+
+                                <% }); %>
+
+                            </div>
+                        </section>
+
+                    </article>
+
+                <% }); %>
+
+            <% } %>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

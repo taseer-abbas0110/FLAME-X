@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title><%= title %> | FlameLux</title>
+
+    <link rel="stylesheet" href="/stylesheets/style.css">
+    <link rel="stylesheet" href="/stylesheets/admin.css">
+</head>
+
+<body>
+
+    <main class="admin-dashboard">
+
+        <header class="admin-dashboard-header">
+            <div>
+                <h1>Order History</h1>
+                <p>
+                    Welcome, <strong><%= admin.username %></strong>.
+                    View delivered, cancelled and returned orders.
+                </p>
+            </div>
+
+            <form action="/admin/logout" method="POST">
+                <button type="submit" class="admin-logout-btn">
+                    Logout
+                </button>
+            </form>
+        </header>
+
+        <div class="admin-orders-navigation">
+            <a href="/admin/dashboard">Dashboard</a>
+            <span>/</span>
+            <a href="/admin/orders">Active Orders</a>
+            <span>/</span>
+            <strong>Order History</strong>
+        </div>
+
+        <section class="admin-orders-section">
+
+            <div class="admin-orders-heading">
+                <h2>Previous Orders</h2>
+                <span><%= orders.length %> orders shown</span>
+            </div>
+
+            <% if (orders.length === 0) { %>
+
+                <div class="admin-empty-orders">
+                    <h3>No order history yet</h3>
+                    <p>
+                        Delivered, cancelled and returned orders
+                        will automatically appear here.
+                    </p>
+                </div>
+
+            <% } else { %>
+
+                <% orders.forEach(order => { %>
+
+                    <article class="admin-order-card">
+
+                        <div class="admin-order-header">
+
+                            <div>
+                                <span class="order-number-label">ORDER NUMBER</span>
+                                <h3><%= order.orderNumber %></h3>
+
+                                <p>
+                                    Placed:
+                                    <%= new Date(order.createdAt).toLocaleString('en-PK') %>
+                                </p>
+                            </div>
+
+                            <div class="admin-order-status">
+
+                                <span class="order-status-badge <%= order.orderStatus %>">
+                                    <%= order.orderStatus.replace(/_/g, ' ') %>
+                                </span>
+
+                                <span class="payment-status-badge <%= order.paymentStatus %>">
+                                    Payment: <%= order.paymentStatus.replace(/_/g, ' ') %>
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="admin-order-content">
+
+                            <section class="admin-order-details">
+                                <h4>Customer Information</h4>
+
+                                <p><strong>Name:</strong> <%= order.customerName %></p>
+                                <p><strong>Phone:</strong> <%= order.customerPhone %></p>
+                                <p><strong>Email:</strong> <%= order.customerEmail || 'Not provided' %></p>
+                                <p><strong>City:</strong> <%= order.city %></p>
+                                <p><strong>Province:</strong> <%= order.province %></p>
+                                <p><strong>Address:</strong> <%= order.deliveryAddress %></p>
+                            </section>
+
+                            <section class="admin-order-details">
+                                <h4>Payment Information</h4>
+
+                                <p>
+                                    <strong>Method:</strong>
+                                    <%= order.paymentMethod.replace(/_/g, ' ') %>
+                                </p>
+
+                                <p>
+                                    <strong>Subtotal:</strong>
+                                    PKR <%= order.subtotal.toLocaleString('en-PK') %>
+                                </p>
+
+                                <p>
+                                    <strong>Delivery:</strong>
+                                    PKR <%= order.deliveryFee.toLocaleString('en-PK') %>
+                                </p>
+
+                                <p>
+                                    <strong>Deposit:</strong>
+                                    PKR <%= order.depositAmount.toLocaleString('en-PK') %>
+                                </p>
+
+                                <p class="admin-order-total">
+                                    <strong>Total:</strong>
+                                    PKR <%= order.totalAmount.toLocaleString('en-PK') %>
+                                </p>
+                            </section>
+
+                        </div>
+
+                        <section class="admin-order-items">
+
+                            <h4>Ordered Products</h4>
+
+                            <div class="admin-order-items-list">
+
+                                <% order.items.forEach(item => { %>
+
+                                    <div class="admin-order-item">
+
+                                        <div>
+                                            <strong><%= item.productName %></strong>
+                                            <p>Size: <%= item.size %> ft</p>
+                                            <p>Quantity: <%= item.quantity %></p>
+                                        </div>
+
+                                        <div class="admin-order-item-price">
+                                            <p>
+                                                Unit price:
+                                                PKR <%= item.unitPrice.toLocaleString('en-PK') %>
+                                            </p>
+
+                                            <strong>
+                                                PKR <%= item.lineTotal.toLocaleString('en-PK') %>
+                                            </strong>
+                                        </div>
+
+                                    </div>
+
+                                <% }); %>
+
+                            </div>
+
+                        </section>
+
+                    </article>
+
+                <% }); %>
+
+            <% } %>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!-- ==========================================
+     FLAMELUX ARCHITECTURAL LUXURY SPLASH
+     ========================================== -->
+<div id="flamelux-splash" class="splash-overlay" aria-hidden="false">
+  <!-- SVG Turbulence Filter for Realistic Liquid Fire Distortion -->
+  <svg class="splash-svg-filters" aria-hidden="true">
+    <defs>
+      <filter id="flamelux-fire-turbulence" x="-20%" y="-20%" width="140%" height="140%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.025 0.08" numOctaves="3" seed="2" result="noise">
+          <animate attributeName="baseFrequency" dur="4.5s" values="0.025 0.08;0.035 0.12;0.025 0.08" repeatCount="indefinite" />
+        </feTurbulence>
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="16" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Subtle Film Grain & Architectural Hairline Frame -->
+  <div class="splash-grain"></div>
+  <div class="splash-frame">
+    <span class="frame-corner top-left"></span>
+    <span class="frame-corner top-right"></span>
+    <span class="frame-corner bottom-left"></span>
+    <span class="frame-corner bottom-right"></span>
+    <span class="frame-meta left">SERIES 03 // THREE-SIDED HEARTH</span>
+    <span class="frame-meta right">EST. 2026</span>
+  </div>
+
+  <!-- Volumetric Warm Room Glow -->
+  <div class="ambient-volumetric"></div>
+  <div class="ambient-floor-reflection"></div>
+
+  <!-- Rising Micro-Embers -->
+  <div class="embers-field" aria-hidden="true">
+    <span class="ember"></span><span class="ember"></span>
+    <span class="ember"></span><span class="ember"></span>
+    <span class="ember"></span><span class="ember"></span>
+    <span class="ember"></span><span class="ember"></span>
+    <span class="ember"></span><span class="ember"></span>
+    <span class="ember"></span><span class="ember"></span>
+  </div>
+
+  <!-- Center Stage -->
+  <div class="splash-stage">
+    <!-- Three-Sided Architectural Fireplace Chamber -->
+    <div class="fireplace-chamber">
+      <!-- Glass Reflection Sheen -->
+      <div class="glass-sheen"></div>
+
+      <!-- Organic Liquid Fire Plumes -->
+      <div class="fire-container">
+        <div class="fire-aura"></div>
+        <div class="plume plume-back"></div>
+        <div class="plume plume-mid-left"></div>
+        <div class="plume plume-mid-right"></div>
+        <div class="plume plume-center"></div>
+        <div class="plume plume-core"></div>
+      </div>
+
+      <!-- Glowing Charred Oak Logs & Crystal Ember Bed -->
+      <div class="ember-bed">
+        <div class="charred-log log-left"></div>
+        <div class="charred-log log-right"></div>
+        <div class="charred-log log-center"></div>
+        <div class="coal-glow"></div>
+      </div>
+
+      <!-- Brushed Titanium Hearth Trim -->
+      <div class="hearth-mantel"></div>
+    </div>
+
+    <!-- Editorial Luxury Brand Reveal -->
+    <div class="brand-lockup">
+      <div class="kicker-row">
+        <span class="hairline"></span>
+        <span class="welcome-kicker">PRIVATE SHOWROOM</span>
+        <span class="hairline"></span>
+      </div>
+
+      <h1 class="splash-brand" aria-label="FlameLux">
+        <span class="brand-flame">Flame</span><span class="brand-lux">Lux</span>
+      </h1>
+
+      <p class="splash-tagline">Sculpted Fire &bull; Architectural Warmth</p>
+    </div>
+
+    <!-- Precision Progress Line & Controls -->
+    <div class="splash-controls">
+      <div class="ignition-track">
+        <div class="ignition-fill"></div>
+        <div class="ignition-spark"></div>
+      </div>
+
+      <button id="enter-site-btn" class="enter-btn" type="button">
+        <span>Enter Showroom</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const SPLASH_DURATION_MS = 3200;
+    const FADE_OUT_MS = 1000;
+
+    const splash = document.getElementById("flamelux-splash");
+    const skipBtn = document.getElementById("enter-site-btn");
+    if (!splash) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    let dismissed = false;
+
+    function dismissSplash() {
+      if (dismissed) return;
+      dismissed = true;
+
+      splash.classList.add("splash-hidden");
+      splash.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = previousOverflow || "";
+
+      window.setTimeout(() => {
+        if (splash && splash.parentNode) {
+          splash.parentNode.removeChild(splash);
+        }
+      }, FADE_OUT_MS + 100);
+    }
+
+    const timerId = window.setTimeout(dismissSplash, SPLASH_DURATION_MS);
+
+    if (skipBtn) {
+      skipBtn.addEventListener("click", () => {
+        window.clearTimeout(timerId);
+        dismissSplash();
+      });
+    }
+  })();
+</script>

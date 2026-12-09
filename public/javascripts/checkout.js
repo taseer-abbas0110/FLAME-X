@@ -5,105 +5,159 @@ const checkoutTotal = document.getElementById('checkout-total');
 const checkoutMessage = document.getElementById('checkout-message');
 const placeOrderButton = document.getElementById('place-order-btn');
 
-function getCart() {
-    try {
-        const savedCart = JSON.parse(
-            localStorage.getItem('flameluxCart')
-        );
-
-        if (!Array.isArray(savedCart)) {
-            return [];
-        }
-
-        return savedCart.filter(item => {
-            return (
-                item &&
-                typeof item.size === 'number' &&
-                Number.isInteger(item.size) &&
-                item.size > 0 &&
-                typeof item.price === 'number' &&
-                Number.isSafeInteger(item.price) &&
-                item.price >= 0 &&
-                typeof item.quantity === 'number' &&
-                Number.isInteger(item.quantity) &&
-                item.quantity > 0
-            );
-        });
-
-    } catch (error) {
-        return [];
-    }
-}
+let cartIsAvailable = false;
+let orderIsSubmitting = false;
 
 function formatPrice(price) {
-    return `PKR ${price.toLocaleString('en-PK')}`;
+    return `PKR ${Number(price).toLocaleString('en-PK')}`;
 }
 
-function displayCheckoutSummary() {
-    const cart = getCart();
+// Load checkout cart from MySQL
+async function displayCheckoutSummary() {
+    if (!checkoutItems || !checkoutTotal || !placeOrderButton) {
+        return;
+    }
 
-    checkoutItems.replaceChildren();
+    checkoutItems.textContent = 'Loading your order...';
+    placeOrderButton.disabled = true;
 
-    if (cart.length === 0) {
-        const emptyMessage = document.createElement('p');
+    try {
+        const response = await fetch('/cart/api');
 
-        emptyMessage.className = 'checkout-empty';
-        emptyMessage.textContent = 'Your cart is empty. Add a fireplace before checkout.';
+        if (!response.ok) {
+            throw new Error('Unable to load your cart.');
+        }
 
-        checkoutItems.appendChild(emptyMessage);
+        const data = await response.json();
+        const cart = data.items;
+
+        checkoutItems.replaceChildren();
+
+        if (!cart || cart.length === 0) {
+            const emptyMessage = document.createElement('p');
+
+            emptyMessage.className = 'checkout-empty';
+            emptyMessage.textContent =
+                'Your cart is empty. Add a fireplace before checkout.';
+
+            checkoutItems.appendChild(emptyMessage);
+            checkoutTotal.textContent = formatPrice(0);
+
+            cartIsAvailable = false;
+            return;
+        }
+
+        let total = 0;
+
+        cart.forEach(item => {
+            const itemTotal = item.price * item.quantity;
+            total += itemTotal;
+
+            const itemElement = document.createElement('div');
+            itemElement.className = 'checkout-item';
+
+            const description = document.createElement('span');
+
+            description.textContent =
+                `${item.name} — ${item.size} ft × ${item.quantity}`;
+
+            const price = document.createElement('strong');
+            price.textContent = formatPrice(itemTotal);
+
+            itemElement.appendChild(description);
+            itemElement.appendChild(price);
+
+            checkoutItems.appendChild(itemElement);
+        });
+
+        checkoutTotal.textContent = formatPrice(total);
+
+        cartIsAvailable = true;
+        placeOrderButton.disabled = false;
+
+    } catch (error) {
+        checkoutItems.textContent =
+            'Unable to load your order. Please refresh the page.';
 
         checkoutTotal.textContent = formatPrice(0);
-        placeOrderButton.disabled = true;
+        cartIsAvailable = false;
 
-        return;
+        console.error(error);
     }
-
-    let total = 0;
-
-    cart.forEach(item => {
-        const itemTotal = item.price * item.quantity;
-
-        total += itemTotal;
-
-        const itemElement = document.createElement('div');
-        itemElement.className = 'checkout-item';
-
-        const description = document.createElement('span');
-        description.textContent =
-            `Fireplace — ${item.size} ft × ${item.quantity}`;
-
-        const price = document.createElement('strong');
-        price.textContent = formatPrice(itemTotal);
-
-        itemElement.appendChild(description);
-        itemElement.appendChild(price);
-
-        checkoutItems.appendChild(itemElement);
-    });
-
-    checkoutTotal.textContent = formatPrice(total);
-    placeOrderButton.disabled = false;
 }
 
-checkoutForm.addEventListener('submit', function(event) {
-    event.preventDefault();
+// Submit order to the backend
+if (checkoutForm) {
+    checkoutForm.addEventListener('submit', async event => {
+        event.preventDefault();
 
-    checkoutMessage.textContent = '';
+        if (orderIsSubmitting) {
+            return;
+        }
 
-    if (!checkoutForm.reportValidity()) {
-        return;
-    }
+        checkoutMessage.textContent = '';
 
-    const cart = getCart();
+        if (!checkoutForm.reportValidity()) {
+            return;
+        }
 
-    if (cart.length === 0) {
-        checkoutMessage.textContent =
-            'Your cart is empty. Please add a fireplace first.';
-        return;
-    }
+        if (!cartIsAvailable) {
+            checkoutMessage.textContent =
+                'Your cart is empty or could not be loaded.';
 
-    checkoutMessage.textContent =
-        'Checkout details are valid, but order submission is not connected yet. Your information has not been sent or saved.';
-});
+            return;
+        }
 
+        const formData = new FormData(checkoutForm);
+
+        // Collect all checkout form fields
+        const orderData = Object.fromEntries(formData.entries());
+
+        orderIsSubmitting = true;
+        placeOrderButton.disabled = true;
+        placeOrderButton.textContent = 'Placing Order...';
+
+        try {
+            const response = await fetch('/checkout/api', {
+                method: 'POST',
+
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+
+                body: JSON.stringify(orderData)
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || 'Unable to place your order.'
+                );
+            }
+
+            if (result.redirect) {
+                window.location.assign(result.redirect);
+                return;
+            }
+
+            throw new Error(
+                'Your order was submitted, but its confirmation page could not be opened.'
+            );
+
+        } catch (error) {
+            checkoutMessage.textContent =
+                error.message || 'Something went wrong. Please try again.';
+
+            console.error(error);
+
+        } finally {
+            orderIsSubmitting = false;
+            placeOrderButton.disabled = !cartIsAvailable;
+            placeOrderButton.textContent = 'Place Order';
+        }
+    });
+}
+
+// Initial loading
 displayCheckoutSummary();

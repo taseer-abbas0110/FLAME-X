@@ -4,10 +4,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><%= title %> | FlameLux</title>
+    <title><%= product.name %> | FlameLux</title>
     <link rel="stylesheet" href="/stylesheets/style.css">
     <link rel="stylesheet" href="/stylesheets/product-gallery.css">
+    <link rel="stylesheet" href="/stylesheets/whatsapp.css">
 </head>
+<!-- Floating WhatsApp Button -->
+<%- include('partials/whatsapp') %>
 <body>
 
     <header>
@@ -39,7 +42,7 @@
 
                         <img
                             src="/images/flamelux-fireplace.webp"
-                            alt="FlameLux premium three-sided electric fireplace"
+                            alt="<%= product.name %>"
                             id="main-product-image">
                     </button>
 
@@ -56,27 +59,47 @@
                     </div>
 
                     <p class="gallery-caption">
-                        Premium 3-Sided Electric Fireplace
+                        <%= product.name %>
                     </p>
 
                 </div>
 
                 <div class="product-details">
 
-                    <h1>Our Premium 3-Sided Electric Fireplace</h1>
+                    <h1><%= product.name %></h1>
 
                     <p class="product-description">
-                        Experience the beauty of a modern electric fireplace
-                        with a three-sided flame display and a heating function.
+                        <%= product.description %>
                     </p>
 
                     <h2>Choose Your Size</h2>
 
                     <div class="size-options">
-                        <button type="button" class="size-btn" data-size="3">3 ft</button>
-                        <button type="button" class="size-btn" data-size="4">4 ft</button>
-                        <button type="button" class="size-btn" data-size="5">5 ft</button>
-                        <button type="button" class="size-btn" data-size="6">6 ft</button>
+
+                        <% if (variants.length > 0) { %>
+
+                            <% variants.forEach(variant => { %>
+
+                                <button
+                                    type="button"
+                                    class="size-btn"
+                                    data-variant-id="<%= variant.id %>"
+                                    data-size="<%= variant.size_ft %>"
+                                    data-price="<%= variant.price %>"
+                                    data-stock="<%= variant.stock_quantity %>">
+
+                                    <%= Number(variant.size_ft) %> ft
+
+                                </button>
+
+                            <% }); %>
+
+                        <% } else { %>
+
+                            <p>Size options are currently unavailable.</p>
+
+                        <% } %>
+
                     </div>
 
                     <p id="selected-size">Selected size: None</p>
@@ -87,9 +110,9 @@
                         Select a size to see its price
                     </p>
 
-                    <button type="button" id="add-to-cart">
+                  <button type="button" id="add-to-cart">
                         Add to Cart
-                    </button>
+                  </button>
 
                     <div id="cart-toast" class="cart-toast"
                         role="status" aria-live="polite">
@@ -174,7 +197,7 @@
 
                 <div class="specification-row">
                     <span>Product Name</span>
-                    <strong>Premium 3-Sided Electric Fireplace</strong>
+                    <strong><%= product.name %></strong>
                 </div>
 
                 <div class="specification-row">
@@ -189,7 +212,13 @@
 
                 <div class="specification-row">
                     <span>Available Sizes</span>
-                    <strong>3 ft, 4 ft, 5 ft, 6 ft</strong>
+                    <strong>
+                        <% if (variants.length > 0) { %>
+                            <%= variants.map(variant => Number(variant.size_ft) + ' ft').join(', ') %>
+                        <% } else { %>
+                            Currently unavailable
+                        <% } %>
+                    </strong>
                 </div>
 
                 <div class="specification-row">
@@ -242,11 +271,11 @@
 
                 <details class="faq-item">
                     <summary>
-                        Does the fireplace come with a remote control?
+                        Is remote control available?
                     </summary>
                     <p>
-                        Yes. A remote control is available for convenient
-                        operation of the fireplace.
+                        Yes. The fireplace has remote control functionality
+                        for convenient operation.
                     </p>
                 </details>
 
@@ -265,8 +294,12 @@
                         What sizes are available?
                     </summary>
                     <p>
-                        The available size options are 3 ft, 4 ft, 5 ft
-                        and 6 ft.
+                        <% if (variants.length > 0) { %>
+                            Available sizes:
+                            <%= variants.map(variant => Number(variant.size_ft) + ' ft').join(', ') %>.
+                        <% } else { %>
+                            Size options are currently unavailable.
+                        <% } %>
                     </p>
                 </details>
 

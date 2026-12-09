@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title><%= title %> | FlameLux</title>
+
+    <link rel="stylesheet" href="/stylesheets/style.css">
+    <link rel="stylesheet" href="/stylesheets/track-order.css">
+    <link rel="stylesheet" href="/stylesheets/whatsapp.css">
+</head>
+<body>
+
+<header>
+    <nav>
+        <a href="/" class="logo">FlameLux</a>
+
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/product">Product</a></li>
+        </ul>
+
+        <a href="/cart" class="cart-link">Cart</a>
+    </nav>
+</header>
+
+<main class="tracking-page">
+
+    <section class="tracking-card">
+
+        <div class="tracking-icon" aria-hidden="true">📦</div>
+
+        <h1>Track Your Order</h1>
+
+        <p class="tracking-description">
+            Enter your order number and the phone number you used
+            during checkout to check your order status.
+        </p>
+
+        <form id="tracking-form">
+
+            <div class="tracking-field">
+                <label for="order-number">Order Number</label>
+
+                <input
+                    type="text"
+                    id="order-number"
+                    name="orderNumber"
+                    placeholder="FL-20261208-XXXXXXXXXXXX"
+                    maxlength="30"
+                    autocomplete="off"
+                    required
+                >
+            </div>
+
+            <div class="tracking-field">
+                <label for="phone">Phone Number</label>
+
+                <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    placeholder="03XXXXXXXXX"
+                    pattern="03[0-9]{9}"
+                    maxlength="11"
+                    inputmode="numeric"
+                    autocomplete="tel"
+                    required
+                >
+            </div>
+
+            <button type="submit" id="track-order-btn">
+                Track Order
+            </button>
+
+            <p
+                id="tracking-message"
+                class="tracking-message"
+                role="status"
+                aria-live="polite"
+            ></p>
+
+        </form>
+
+        <div id="tracking-result" class="tracking-result" hidden>
+
+            <h2>Order Details</h2>
+
+            <div class="tracking-detail">
+                <span>Order Number</span>
+                <strong id="result-order-number"></strong>
+            </div>
+
+            <div class="tracking-detail">
+                <span>Order Date</span>
+                <strong id="result-order-date"></strong>
+            </div>
+
+            <div class="tracking-detail">
+                <span>Order Status</span>
+                <strong id="result-order-status"></strong>
+            </div>
+
+            <div class="tracking-detail">
+                <span>Payment Method</span>
+                <strong id="result-payment-method"></strong>
+            </div>
+
+            <div class="tracking-detail">
+                <span>Payment Status</span>
+                <strong id="result-payment-status"></strong>
+            </div>
+
+            <div class="tracking-detail">
+                <span>Subtotal</span>
+                <strong id="result-subtotal"></strong>
+            </div>
+
+            <div class="tracking-detail">
+                <span>Delivery Fee</span>
+                <strong id="result-delivery-fee"></strong>
+            </div>
+
+            <div class="tracking-detail total-detail">
+                <span>Total Amount</span>
+                <strong id="result-total"></strong>
+            </div>
+
+        </div>
+
+        <a href="/" class="back-home-link">
+            Return to Homepage
+        </a>
+
+    </section>
+
+</main>
+
+<footer>
+    <p>&copy; 2026 FlameLux. All rights reserved.</p>
+</footer>
+
+<script src="/javascripts/track-order.js" defer></script>
+
+<%- include('partials/whatsapp') %>
+
+</body>
+</html>

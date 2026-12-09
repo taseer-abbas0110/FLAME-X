@@ -4,10 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title><%= title %> | FlameLux</title>
+
     <link rel="stylesheet" href="/stylesheets/style.css">
     <link rel="stylesheet" href="/stylesheets/order-success.css">
+    <link rel="stylesheet" href="/stylesheets/whatsapp.css">
 </head>
+
 <body>
 
     <header>
@@ -44,12 +48,23 @@
 
                 <div class="detail-row">
                     <span>Order Number</span>
-                    <strong id="order-number">Pending</strong>
+                    <strong id="success-order-number">
+                        <%= typeof orderNumber !== 'undefined' ? orderNumber : 'Pending' %>
+                    </strong>
                 </div>
 
                 <div class="detail-row">
                     <span>Payment Method</span>
-                    <strong>Cash on Delivery</strong>
+                    <strong>
+                        <%= typeof paymentMethod !== 'undefined' && paymentMethod === 'bank_transfer'
+                            ? 'Bank Transfer'
+                            : 'Pending' %>
+                    </strong>
+                </div>
+
+                <div class="detail-row">
+                    <span>Payment Status</span>
+                    <strong>Pending</strong>
                 </div>
 
                 <div class="detail-row">
@@ -60,9 +75,14 @@
             </div>
 
             <p class="confirmation-note">
-                Your order details will appear here after successful
-                order processing.
+                Your order request has been received.
+                Our team will review supplier availability and contact you
+                with the next steps.
             </p>
+
+           <a href="/track-order?orderNumber=<%= encodeURIComponent(orderNumber) %>" class="home-btn">
+                Track Your Order
+           </a>
 
             <a href="/" class="home-btn">
                 Return to Homepage
@@ -75,6 +95,29 @@
     <footer>
         <p>&copy; 2026 FlameLux. All rights reserved.</p>
     </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const orderNumberElement =
+                document.getElementById('success-order-number');
+
+            const orderNumber =
+                orderNumberElement.textContent.trim();
+
+            if (/^FL-\d{8}-[A-F0-9]{12}$/i.test(orderNumber)) {
+                try {
+                    localStorage.setItem(
+                        'flamelux.latestOrderNumber',
+                        orderNumber
+                    );
+                } catch (error) {
+                    console.warn('Could not save order number in browser.');
+                }
+            }
+        });
+    </script>
+
+    <%- include('partials/whatsapp') %>
 
 </body>
 </html>

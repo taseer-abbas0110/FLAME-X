@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlameLux | Experience Luxury. Feel the Warmth.</title>
+  <!-- Google Fonts for luxury typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+  
+  <!-- Updated CSS path for public/stylesheets/welcoming.css -->
+  <link rel="stylesheet" href="/stylesheets/welcoming.css">
+</head>
+<body>
+
+  <!-- ==========================================
+       SPLASH SCREEN OVERLAY
+       ========================================== -->
+  <div id="flamelux-splash" class="splash-overlay" aria-hidden="false">
+    <div class="ambient-glow"></div>
+
+    <!-- Floating Embers -->
+    <div class="embers-container">
+      <span class="ember"></span>
+      <span class="ember"></span>
+      <span class="ember"></span>
+      <span class="ember"></span>
+      <span class="ember"></span>
+      <span class="ember"></span>
+    </div>
+
+    <div class="splash-content">
+      <!-- Animated CSS Fireplace Hearth -->
+      <div class="hearth-wrapper">
+        <div class="flame-box">
+          <div class="flame main-flame"></div>
+          <div class="flame left-flame"></div>
+          <div class="flame right-flame"></div>
+          <div class="flame core-flame"></div>
+        </div>
+        <div class="hearth-logs">
+          <div class="log log-1"></div>
+          <div class="log log-2"></div>
+        </div>
+        <div class="hearth-base"></div>
+      </div>
+
+      <!-- Brand Identity & Tagline -->
+      <div class="splash-text">
+        <span class="welcome-kicker">WELCOME TO</span>
+        <h1 class="splash-brand">Flame<span>Lux</span></h1>
+        <p class="splash-tagline">Igniting Modern Living &bull; Pure Atmosphere</p>
+      </div>
+
+      <!-- Loading Progress & Manual Skip Button -->
+      <div class="splash-actions">
+        <div class="warmth-loader">
+          <div class="warmth-progress"></div>
+        </div>
+        <button id="enter-site-btn" class="enter-btn" type="button">
+          Enter Showroom
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       YOUR EXISTING HOMEPAGE CONTENT
+       ========================================== -->
+  <div id="main-site" class="main-site-wrapper">
+    <header class="navbar">
+      <a href="/" class="logo">FlameLux</a>
+      <nav class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#product">Product</a>
+        <a href="#features">Features</a>
+        <a href="#track">Track Order</a>
+      </nav>
+      <a href="#cart" class="cart-btn">Cart</a>
+    </header>
+
+    <!-- Place the rest of your existing hero section & page body here -->
+    <main class="hero-placeholder">
+      <div class="hero-text">
+        <h2>Experience Luxury.<br>Feel the Warmth.</h2>
+        <p>Discover modern living with our premium three-sided electric fireplace, designed for style, atmosphere and comfort.</p>
+        <a href="#product" class="explore-btn">Explore Fireplace</a>
+      </div>
+    </main>
+  </div>
+
+  <!-- Smooth Transition Script -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const splash = document.getElementById("flamelux-splash");
+      const mainSite = document.getElementById("main-site");
+      const enterBtn = document.getElementById("enter-site-btn");
+
+      // Prevent scrolling while splash screen is active
+      document.body.style.overflow = "hidden";
+
+      function dismissSplash() {
+        if (splash.classList.contains("splash-hidden")) return;
+        
+        splash.classList.add("splash-hidden");
+        splash.setAttribute("aria-hidden", "true");
+        mainSite.classList.add("site-revealed");
+        document.body.style.overflow = "auto";
+
+        // Remove splash from DOM flow after transition finishes
+        setTimeout(() => {
+          splash.style.display = "none";
+        }, 900);
+      }
+
+      // Automatically enter after 3.2 seconds
+      const autoTimer = setTimeout(dismissSplash, 3200);
+
+      // Allow immediate entry on button click
+      enterBtn.addEventListener("click", () => {
+        clearTimeout(autoTimer);
+        dismissSplash();
+      });
+    });
+  </script>
+</body>
+</html>
