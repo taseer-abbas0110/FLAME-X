@@ -14,9 +14,11 @@ const db = mysql.createPool({
     connectionLimit: 10,
     queueLimit: 0,
 
-    // Local development only
+    // Allow RSA public-key retrieval on trusted Railway
+    // private networking, which is encrypted by WireGuard.
     allowPublicKeyRetrieval:
-        process.env.NODE_ENV !== 'production'
+        process.env.NODE_ENV !== 'production' ||
+        process.env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL === 'true'
 });
 
 module.exports = db;

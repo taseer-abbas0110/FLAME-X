@@ -83,12 +83,85 @@ addToCartButton.addEventListener('click', async () => {
     }
 });
 
+// Product image gallery
+const mainProductImage = document.getElementById('main-product-image');
+const thumbnailButtons = document.querySelectorAll('.thumbnail-btn');
+const modalProductImage = document.getElementById('modal-product-image');
+
+const previousImageButton = document.getElementById('previous-image');
+const nextImageButton = document.getElementById('next-image');
+
+let currentImageIndex = 0;
+
+function showGalleryImage(index) {
+    if (!thumbnailButtons.length) {
+        return;
+    }
+
+    // Loop around when reaching the first or last image.
+    currentImageIndex =
+        (index + thumbnailButtons.length) % thumbnailButtons.length;
+
+    const selectedThumbnail = thumbnailButtons[currentImageIndex];
+
+    const imageSource = selectedThumbnail.dataset.image;
+    const imageAlt = selectedThumbnail.dataset.alt;
+
+    if (!imageSource) {
+        return;
+    }
+
+    mainProductImage.src = imageSource;
+    mainProductImage.alt =
+        imageAlt || 'FlameLux electric fireplace';
+
+    // Update active thumbnail
+    thumbnailButtons.forEach(thumbnail => {
+        thumbnail.classList.remove('active');
+        thumbnail.setAttribute('aria-pressed', 'false');
+    });
+
+    selectedThumbnail.classList.add('active');
+    selectedThumbnail.setAttribute('aria-pressed', 'true');
+
+    // Keep enlarged image synchronized
+    if (modalProductImage) {
+        modalProductImage.src = imageSource;
+        modalProductImage.alt =
+            imageAlt || 'FlameLux electric fireplace';
+    }
+}
+
+// Thumbnail clicks
+thumbnailButtons.forEach((button, index) => {
+    button.addEventListener('click', () => {
+        showGalleryImage(index);
+    });
+});
+
+// Previous arrow
+if (previousImageButton) {
+    previousImageButton.addEventListener('click', () => {
+        showGalleryImage(currentImageIndex - 1);
+    });
+}
+
+// Next arrow
+if (nextImageButton) {
+    nextImageButton.addEventListener('click', () => {
+        showGalleryImage(currentImageIndex + 1);
+    });
+}
+
 // Product image modal
 const openImageButton = document.getElementById('open-image');
 const closeImageButton = document.getElementById('close-image');
 const imageModal = document.getElementById('image-modal');
 
 openImageButton.addEventListener('click', () => {
+    modalProductImage.src = mainProductImage.src;
+    modalProductImage.alt = mainProductImage.alt;
+
     imageModal.showModal();
 });
 

@@ -9,53 +9,85 @@
     <link rel="stylesheet" href="/stylesheets/product-gallery.css">
     <link rel="stylesheet" href="/stylesheets/whatsapp.css">
 </head>
-<!-- Floating WhatsApp Button -->
-<%- include('partials/whatsapp') %>
 <body>
+
+    <%- include('partials/whatsapp') %>
 
     <header>
         <nav>
             <a href="/" class="logo">FlameLux</a>
-
             <ul>
                 <li><a href="/">Home</a></li>
                 <li><a href="/product">Product</a></li>
             </ul>
-
             <a href="/cart" class="cart-link">Cart</a>
         </nav>
     </header>
 
     <main>
 
-        <!-- PRODUCT GALLERY AND DETAILS -->
         <section class="product-page">
-
             <div class="product-layout">
 
                 <div class="product-gallery">
 
-                    <button type="button"
-                        class="main-image-button"
-                        id="open-image"
-                        aria-label="View larger fireplace image">
+                    <!-- MAIN IMAGE WITH NAVIGATION ARROWS -->
+                    <div class="gallery-main-wrapper">
 
-                        <img
-                            src="/images/flamelux-fireplace.webp"
-                            alt="<%= product.name %>"
-                            id="main-product-image">
-                    </button>
-
-                    <div class="thumbnail-container">
                         <button type="button"
-                            class="thumbnail-btn active"
-                            id="product-thumbnail"
-                            aria-label="Select fireplace image">
+                            class="gallery-arrow gallery-arrow-prev"
+                            id="previous-image"
+                            aria-label="Previous image">
+                            &#8249;
+                        </button>
+
+                        <button type="button"
+                            class="main-image-button"
+                            id="open-image"
+                            aria-label="View larger fireplace image">
 
                             <img
                                 src="/images/flamelux-fireplace.webp"
-                                alt="Fireplace thumbnail">
+                                alt="<%= product.name %>"
+                                id="main-product-image">
                         </button>
+
+                        <button type="button"
+                            class="gallery-arrow gallery-arrow-next"
+                            id="next-image"
+                            aria-label="Next image">
+                            &#8250;
+                        </button>
+
+                    </div>
+
+                    <div class="thumbnail-container"
+                        aria-label="Choose a product image">
+
+                        <button type="button"
+                            class="thumbnail-btn active"
+                            data-image="/images/flamelux-fireplace.webp"
+                            data-alt="<%= product.name %> - main product photo"
+                            aria-label="Show main fireplace photo"
+                            aria-pressed="true">
+
+                            <img
+                                src="/images/flamelux-fireplace.webp"
+                                alt="Main fireplace thumbnail">
+                        </button>
+
+                        <button type="button"
+                            class="thumbnail-btn"
+                            data-image="/images/fireplace-gallery-2.webp"
+                            data-alt="<%= product.name %> - alternate product photo"
+                            aria-label="Show alternate fireplace photo"
+                            aria-pressed="false">
+
+                            <img
+                                src="/images/fireplace-gallery-2.webp"
+                                alt="Alternate fireplace thumbnail">
+                        </button>
+
                     </div>
 
                     <p class="gallery-caption">
@@ -110,9 +142,9 @@
                         Select a size to see its price
                     </p>
 
-                  <button type="button" id="add-to-cart">
+                    <button type="button" id="add-to-cart">
                         Add to Cart
-                  </button>
+                    </button>
 
                     <div id="cart-toast" class="cart-toast"
                         role="status" aria-live="polite">
@@ -123,9 +155,7 @@
                 </div>
 
             </div>
-
         </section>
-
 
         <!-- PRODUCT FEATURES -->
         <section class="product-information">
@@ -178,9 +208,7 @@
                 </article>
 
             </div>
-
         </section>
-
 
         <!-- PRODUCT SPECIFICATIONS -->
         <section class="product-specifications">
@@ -244,7 +272,6 @@
             </p>
 
         </section>
-
 
         <!-- FREQUENTLY ASKED QUESTIONS -->
         <section class="product-faq">
@@ -324,11 +351,9 @@
                 </details>
 
             </div>
-
         </section>
 
     </main>
-
 
     <!-- IMAGE MODAL -->
     <dialog id="image-modal" class="image-modal">
@@ -340,10 +365,10 @@
 
         <img
             src="/images/flamelux-fireplace.webp"
-            alt="Large view of FlameLux electric fireplace">
+            alt="Large view of FlameLux electric fireplace"
+            id="modal-product-image">
 
     </dialog>
-
 
     <footer>
         <p>&copy; 2026 FlameLux. All rights reserved.</p>

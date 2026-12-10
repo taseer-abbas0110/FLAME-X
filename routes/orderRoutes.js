@@ -198,7 +198,7 @@ router.post('/checkout/api', async (req, res, next) => {
 
         if (paymentMethod === 'online_card') {
             return res.status(400).json({
-                message: 'Online card payments are not available yet.'
+                message: 'Online payments are not available yet.'
             });
         }
 

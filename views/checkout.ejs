@@ -1,4 +1,4 @@
-
+```ejs
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,8 +9,9 @@
     <link rel="stylesheet" href="/stylesheets/checkout.css">
     <link rel="stylesheet" href="/stylesheets/whatsapp.css">
 </head>
-<%- include('partials/whatsapp') %>
 <body>
+
+    <%- include('partials/whatsapp') %>
 
     <header>
         <nav>
@@ -111,7 +112,7 @@
                             <label for="bank-transfer">
                                 <strong>Bank Transfer</strong>
                                 <span>
-                                    Payment instructions will be provided
+                                    Payment instructions will be provided on WhatsApp
                                     after order confirmation.
                                 </span>
                             </label>
@@ -121,10 +122,11 @@
                             <input type="radio" id="online-card"
                                 name="paymentMethod" value="online_card">
                             <label for="online-card">
-                                <strong>Online Card Payment</strong>
+                                <strong>Online Payment</strong>
                                 <span>
-                                    Online payment gateway integration
-                                    coming soon.
+                                    Pay using JazzCash or Easypaisa.
+                                    Payment instructions will be provided on WhatsApp
+                                    after order confirmation.
                                 </span>
                             </label>
                         </div>
@@ -142,6 +144,12 @@
                         </div>
 
                         <p id="checkout-message" role="alert"></p>
+
+                        <p class="checkout-whatsapp-help">
+                            Have questions about your order or payment?
+                            Contact us through the WhatsApp button on this page.
+                            We're happy to help!
+                        </p>
 
                         <button type="submit" id="place-order-btn">
                             Place Order

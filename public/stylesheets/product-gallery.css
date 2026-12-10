@@ -554,3 +554,114 @@
         font-size: 14px;
     }
 }
+
+
+/* =========================
+   MULTI-IMAGE GALLERY
+========================= */
+
+.thumbnail-btn {
+    flex: 0 0 auto;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease,
+                transform 0.2s ease;
+}
+
+.thumbnail-btn:hover {
+    border-color: #e89b45;
+    transform: translateY(-2px);
+}
+
+.thumbnail-btn:focus-visible,
+.main-image-button:focus-visible {
+    outline: 3px solid #d88932;
+    outline-offset: 3px;
+}
+
+.thumbnail-btn.active {
+    border-color: #e89b45;
+    box-shadow: 0 0 0 1px #e89b45;
+}
+
+.thumbnail-btn img {
+    display: block;
+}
+
+@media (max-width: 500px) {
+    .thumbnail-container {
+        gap: 10px;
+    }
+}
+
+
+
+
+/* =========================
+   GALLERY NAVIGATION ARROWS
+========================= */
+
+.gallery-main-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.gallery-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+
+    width: 46px;
+    height: 46px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    border-radius: 50%;
+
+    background: rgba(20, 20, 20, 0.65);
+    color: #fff;
+
+    font-size: 34px;
+    line-height: 1;
+    cursor: pointer;
+
+    transition: background 0.2s ease,
+                transform 0.2s ease;
+}
+
+.gallery-arrow:hover {
+    background: #d88932;
+    transform: translateY(-50%) scale(1.08);
+}
+
+.gallery-arrow-prev {
+    left: 12px;
+}
+
+.gallery-arrow-next {
+    right: 12px;
+}
+
+.gallery-arrow:focus-visible {
+    outline: 3px solid #d88932;
+    outline-offset: 3px;
+}
+
+@media (max-width: 500px) {
+    .gallery-arrow {
+        width: 38px;
+        height: 38px;
+        font-size: 28px;
+    }
+
+    .gallery-arrow-prev {
+        left: 8px;
+    }
+
+    .gallery-arrow-next {
+        right: 8px;
+    }
+}
