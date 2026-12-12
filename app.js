@@ -1,3 +1,4 @@
+
 require('dotenv').config();
 
 const createError = require('http-errors');
@@ -5,11 +6,14 @@ const express = require('express');
 const path = require('path');
 const cookieParser = require('cookie-parser');
 const logger = require('morgan');
+const helmet = require('helmet');
 
 const session = require('express-session');
 const MySQLStore = require('express-mysql-session')(session);
 
 const db = require('./config/database');
+
+const adminCsrf = require('./middleware/adminCsrf');
 
 const indexRouter = require('./routes/index');
 const usersRouter = require('./routes/userRoutes');
@@ -56,7 +60,25 @@ sessionStore.onReady()
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'ejs');
 
-// Middleware
+// Security headers
+app.use(helmet({
+    // We'll configure a strict CSP after auditing existing scripts and styles.
+    contentSecurityPolicy: false,
+
+    // Avoid unexpectedly blocking external images or resources.
+    crossOriginResourcePolicy: false,
+
+    // Enable HSTS only when served through HTTPS in production.
+    hsts: process.env.NODE_ENV === 'production'
+        ? {
+            maxAge: 15552000,
+            includeSubDomains: true,
+            preload: false
+        }
+        : false
+}));
+
+// General middleware
 app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -78,20 +100,25 @@ app.use(session({
     }
 }));
 
-// Serves /stylesheets/welcoming.css from public/stylesheets/welcoming.css
+// Serves files from the public folder
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Welcoming splash screen route (renders views/welcoming.ejs)
+// Welcoming splash screen route
 app.get('/welcome', function(req, res) {
     res.render('welcoming', {
         title: 'FlameLux | Experience Luxury. Feel the Warmth.'
     });
 });
 
-// Routes
+// CSRF protection for admin routes only.
+// Customer checkout, cart and tracking routes are not affected.
+app.use('/admin', adminCsrf);
+
+// Admin routes
 app.use('/admin', adminRouter);
 app.use('/admin/orders', adminOrderRouter);
 
+// Customer routes
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
 app.use('/product', productRouter);

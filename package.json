@@ -13,7 +13,9 @@
     "ejs": "~2.6.1",
     "express": "~4.16.1",
     "express-mysql-session": "^3.0.3",
+    "express-rate-limit": "^8.7.6",
     "express-session": "^1.19.0",
+    "helmet": "^9.0.0",
     "http-errors": "~1.6.3",
     "morgan": "~1.9.1",
     "mysql2": "^3.26.1"

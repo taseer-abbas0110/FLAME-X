@@ -1,10 +1,22 @@
 
 const express = require('express');
 const bcrypt = require('bcryptjs');
+const rateLimit = require('express-rate-limit');
 
 const router = express.Router();
 
 const requireAdmin = require('../middleware/adminAuth');
+
+// Limit repeated admin login attempts.
+const adminLoginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: {
+        error: 'Too many login attempts. Please try again after 15 minutes.'
+    }
+});
 
 // Admin login page
 router.get('/login', (req, res) => {
@@ -19,7 +31,7 @@ router.get('/login', (req, res) => {
 });
 
 // Process admin login
-router.post('/login', async (req, res, next) => {
+router.post('/login', adminLoginLimiter, async (req, res, next) => {
     try {
         const db = req.app.locals.db;
 
@@ -75,15 +87,19 @@ router.post('/login', async (req, res, next) => {
             });
         }
 
-        // Regenerate session to prevent session fixation
+        // Regenerate session to prevent session fixation.
         req.session.regenerate(error => {
             if (error) {
                 return next(error);
             }
 
+            const now = Date.now();
+
             req.session.admin = {
                 id: admin.id,
-                username: admin.username
+                username: admin.username,
+                loginAt: now,
+                lastActivityAt: now
             };
 
             req.session.save(error => {
@@ -116,6 +132,7 @@ router.post('/logout', requireAdmin, (req, res, next) => {
         }
 
         res.clearCookie('flamelux.sid', {
+            path: '/',
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'lax'

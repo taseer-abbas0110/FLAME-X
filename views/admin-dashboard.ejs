@@ -27,6 +27,12 @@
             </div>
 
             <form action="/admin/logout" method="POST">
+                <input
+                    type="hidden"
+                    name="_csrf"
+                    value="<%= csrfToken %>"
+                >
+
                 <button type="submit" class="admin-logout-btn">
                     Logout
                 </button>

@@ -25,6 +25,8 @@
             </div>
 
             <form action="/admin/logout" method="POST">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
                 <button type="submit" class="admin-logout-btn">
                     Logout
                 </button>
@@ -32,11 +34,11 @@
         </header>
 
         <div class="admin-orders-navigation">
-                <a href="/admin/dashboard">Dashboard</a>
-                <span>/</span>
-                <strong>Active Orders</strong>
-                <span>|</span>
-                <a href="/admin/orders/history">Order History</a>
+            <a href="/admin/dashboard">Dashboard</a>
+            <span>/</span>
+            <strong>Active Orders</strong>
+            <span>|</span>
+            <a href="/admin/orders/history">Order History</a>
         </div>
 
         <!-- ORDER SUMMARY -->
@@ -93,19 +95,18 @@
             <div class="admin-error">
                 This order has already been processed.
             </div>
-            <% if (orderMessage === 'delivered') { %>
-    <div class="admin-success-message">
-        Order marked as delivered successfully. It has been moved to Order History.
-    </div>
-<% } else if (orderMessage === 'delivery-not-eligible') { %>
-    <div class="admin-error">
-        Only confirmed or processing orders can be marked as delivered.
-    </div>
-<% } else if (orderMessage === 'not-found') { %>
-    <div class="admin-error">
-        The requested order could not be found.
-    </div>
-<% } %>
+        <% } else if (orderMessage === 'delivered') { %>
+            <div class="admin-success-message">
+                Order marked as delivered successfully. It has been moved to Order History.
+            </div>
+        <% } else if (orderMessage === 'delivery-not-eligible') { %>
+            <div class="admin-error">
+                Only confirmed or processing orders can be marked as delivered.
+            </div>
+        <% } else if (orderMessage === 'not-found') { %>
+            <div class="admin-error">
+                The requested order could not be found.
+            </div>
         <% } %>
 
         <!-- CUSTOMER ORDERS -->
@@ -179,6 +180,8 @@
                                         action="/admin/orders/<%= order.id %>/supplier-status"
                                         method="POST"
                                     >
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
                                         <input
                                             type="hidden"
                                             name="supplierStatus"
@@ -197,6 +200,8 @@
                                         action="/admin/orders/<%= order.id %>/supplier-status"
                                         method="POST"
                                     >
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
                                         <input
                                             type="hidden"
                                             name="supplierStatus"
@@ -220,6 +225,8 @@
                                             action="/admin/orders/<%= order.id %>/decision"
                                             method="POST"
                                         >
+                                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
                                             <input
                                                 type="hidden"
                                                 name="decision"
@@ -242,6 +249,8 @@
                                             action="/admin/orders/<%= order.id %>/decision"
                                             method="POST"
                                         >
+                                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
                                             <input
                                                 type="hidden"
                                                 name="decision"
@@ -263,53 +272,53 @@
 
                         </section>
 
-
-
                         <!-- MARK ORDER AS DELIVERED -->
-<% if (['confirmed', 'processing'].includes(order.orderStatus)) { %>
+                        <% if (['confirmed', 'processing'].includes(order.orderStatus)) { %>
 
-    <div class="supplier-actions order-decision-actions">
-        <form
-            action="/admin/orders/<%= order.id %>/delivered"
-            method="POST"
-            onsubmit="return confirm('Confirm that the customer has received this order?');"
-        >
-            <button
-                type="submit"
-                class="supplier-btn payment-confirmed-btn"
-            >
-                MARK AS DELIVERED
-            </button>
-        </form>
-    </div>
+                            <div class="supplier-actions order-decision-actions">
+                                <form
+                                    action="/admin/orders/<%= order.id %>/delivered"
+                                    method="POST"
+                                    onsubmit="return confirm('Confirm that the customer has received this order?');"
+                                >
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
-<% } %>
+                                    <button
+                                        type="submit"
+                                        class="supplier-btn payment-confirmed-btn"
+                                    >
+                                        MARK AS DELIVERED
+                                    </button>
+                                </form>
+                            </div>
 
+                        <% } %>
 
-<!-- PAYMENT CONFIRMATION -->
-<% if (
-    ['confirmed', 'processing', 'shipped', 'delivered'].includes(order.orderStatus) &&
-    order.paymentMethod === 'bank_transfer' &&
-    ['pending', 'deposit_paid'].includes(order.paymentStatus)
-) { %>
+                        <!-- PAYMENT CONFIRMATION -->
+                        <% if (
+                            ['confirmed', 'processing', 'shipped', 'delivered'].includes(order.orderStatus) &&
+                            order.paymentMethod === 'bank_transfer' &&
+                            ['pending', 'deposit_paid'].includes(order.paymentStatus)
+                        ) { %>
 
-    <div class="supplier-actions order-decision-actions">
-        <form
-            action="/admin/orders/<%= order.id %>/payment-status"
-            method="POST"
-            onsubmit="return confirm('Have you verified that this bank transfer has actually been received?');"
-        >
-            <button
-                type="submit"
-                class="supplier-btn payment-confirmed-btn"
-            >
-                PAYMENT CONFIRMED
-            </button>
-        </form>
-    </div>
+                            <div class="supplier-actions order-decision-actions">
+                                <form
+                                    action="/admin/orders/<%= order.id %>/payment-status"
+                                    method="POST"
+                                    onsubmit="return confirm('Have you verified that this bank transfer has actually been received?');"
+                                >
+                                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
-<% } %>
+                                    <button
+                                        type="submit"
+                                        class="supplier-btn payment-confirmed-btn"
+                                    >
+                                        PAYMENT CONFIRMED
+                                    </button>
+                                </form>
+                            </div>
 
+                        <% } %>
 
                         <!-- CUSTOMER AND PAYMENT DETAILS -->
                         <div class="admin-order-content">
