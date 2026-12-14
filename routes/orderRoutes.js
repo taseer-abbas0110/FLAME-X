@@ -11,6 +11,13 @@ function getSessionTokenHash(req) {
         .digest('hex');
 }
 
+function getIdempotencyHash(req, checkoutKey) {
+    return crypto
+        .createHash('sha256')
+        .update(`${req.sessionID}:${checkoutKey}`)
+        .digest('hex');
+}
+
 function formatAmount(cents) {
     return (Number(cents) / 100).toFixed(2);
 }
@@ -37,6 +44,29 @@ function generateOrderNumber() {
         .toUpperCase();
 
     return `FL-${date}-${random}`;
+}
+
+function sendExistingOrder(req, res, order) {
+    req.session.orderConfirmation = {
+        orderNumber: order.order_number,
+        paymentMethod: order.payment_method
+    };
+
+    req.session.save(error => {
+        if (error) {
+            console.error('Session save error:', error);
+
+            return res.status(500).json({
+                message: 'Your order already exists. Please contact FlameLux and provide this order number: ' + order.order_number
+            });
+        }
+
+        return res.status(200).json({
+            message: 'This order has already been submitted.',
+            orderNumber: order.order_number,
+            redirect: '/success'
+        });
+    });
 }
 
 // Checkout page
@@ -84,10 +114,13 @@ router.get('/checkout', async (req, res, next) => {
             0
         );
 
+        const checkoutKey = crypto.randomBytes(32).toString('hex');
+
         res.render('checkout', {
             title: 'Checkout',
             items,
-            total
+            total,
+            checkoutKey
         });
 
     } catch (error) {
@@ -109,8 +142,24 @@ router.post('/checkout/api', async (req, res, next) => {
             province,
             city,
             address,
-            paymentMethod
+            paymentMethod,
+            checkoutKey
         } = req.body;
+
+        // Validate checkout submission key
+        if (
+            typeof checkoutKey !== 'string' ||
+            !/^[a-f0-9]{64}$/.test(checkoutKey)
+        ) {
+            return res.status(400).json({
+                message: 'Invalid checkout request. Please refresh checkout and try again.'
+            });
+        }
+
+        const idempotencyHash = getIdempotencyHash(
+            req,
+            checkoutKey
+        );
 
         // Validate customer information
         if (
@@ -196,22 +245,33 @@ router.post('/checkout/api', async (req, res, next) => {
             });
         }
 
-        if (paymentMethod === 'online_card') {
-            return res.status(400).json({
-                message: 'Online payments are not available yet.'
-            });
-        }
-
         if (paymentMethod === 'cod') {
             return res.status(400).json({
                 message: 'Cash on Delivery is not available yet. It requires customer confirmation and an advance deposit.'
             });
         }
 
-        if (paymentMethod !== 'bank_transfer') {
+        if (!['bank_transfer', 'online_card'].includes(paymentMethod)) {
             return res.status(400).json({
                 message: 'This payment method is not available.'
             });
+        }
+
+        // Check whether this checkout request already created an order.
+        const [existingOrders] = await db.execute(
+            `SELECT order_number, payment_method
+             FROM orders
+             WHERE idempotency_key = ?
+             LIMIT 1`,
+            [idempotencyHash]
+        );
+
+        if (existingOrders.length > 0) {
+            return sendExistingOrder(
+                req,
+                res,
+                existingOrders[0]
+            );
         }
 
         if (!req.session.cartId) {
@@ -330,6 +390,7 @@ router.post('/checkout/api', async (req, res, next) => {
         const [orderResult] = await connection.execute(
             `INSERT INTO orders (
                 order_number,
+                idempotency_key,
                 user_id,
                 customer_name,
                 customer_email,
@@ -346,11 +407,12 @@ router.post('/checkout/api', async (req, res, next) => {
                 total_amount
             )
             VALUES (
-                ?, NULL, ?, ?, ?, ?, ?, ?, ?,
+                ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?,
                 'pending', 'pending', ?, ?, ?, ?
             )`,
             [
                 orderNumber,
+                idempotencyHash,
                 fullName.trim(),
                 email ? email.trim() : null,
                 phone.trim(),
@@ -434,10 +496,28 @@ router.post('/checkout/api', async (req, res, next) => {
             await connection.rollback().catch(() => {});
         }
 
+        // If another identical request inserted the order first,
+        // return that existing order instead of creating another.
         if (error.code === 'ER_DUP_ENTRY') {
-            return res.status(503).json({
-                message: 'Unable to generate your order number. Please try again.'
-            });
+            try {
+                const [existingOrders] = await req.app.locals.db.execute(
+                    `SELECT order_number, payment_method
+                     FROM orders
+                     WHERE idempotency_key = ?
+                     LIMIT 1`,
+                    [getIdempotencyHash(req, req.body.checkoutKey)]
+                );
+
+                if (existingOrders.length > 0) {
+                    return sendExistingOrder(
+                        req,
+                        res,
+                        existingOrders[0]
+                    );
+                }
+            } catch (lookupError) {
+                return next(lookupError);
+            }
         }
 
         next(error);
@@ -453,7 +533,6 @@ router.post('/checkout/api', async (req, res, next) => {
 router.get('/success', (req, res) => {
     const confirmation = req.session.orderConfirmation;
 
-    // Clear confirmation after retrieving it
     delete req.session.orderConfirmation;
 
     res.render('order-success', {
